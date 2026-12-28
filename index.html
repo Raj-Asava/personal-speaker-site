@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raj Asava Speaker</title>
+<style>
+  :root {
+    --ink: #1d1d1d;
+    --mid: #5c5c5c;
+    --soft: #8a8a8a;
+    --line: #b9b9b9;
+    --fill: #ececec;
+    --fill-2: #f6f6f6;
+    --paper: #ffffff;
+    --accent: #2f5fd0;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: #dcdcdc; color: var(--ink); font: 15px/1.5 "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--accent); }
+
+  .canvas { max-width: 1180px; margin: 24px auto 64px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  .pg { display: none; }
+  .pg.on { display: block; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 32px; }
+
+  /* ---------- layout primitives ---------- */
+  .sec { border-bottom: 1px solid var(--line); padding: 48px 0; position: relative; }
+  .sec.gray { background: var(--fill-2); }
+  .tag { display: inline-block; font: 700 11px/1 monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mid); border: 1px solid var(--line); padding: 4px 6px; margin-bottom: 14px; background: var(--paper); }
+  .img { border: 1.5px dashed var(--soft); background:
+      linear-gradient(to top right, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px)),
+      linear-gradient(to top left, transparent calc(50% - .5px), var(--line) 50%, transparent calc(50% + .5px)), var(--fill);
+    display: flex; align-items: center; justify-content: center; text-align: center; color: var(--mid); font: 12px/1.3 monospace; padding: 8px; min-height: 80px; }
+  .img span { background: var(--fill); padding: 4px 6px; }
+  .btn { display: inline-block; border: 2px solid var(--ink); padding: 10px 18px; font-weight: 700; font-size: 14px; text-decoration: none; color: var(--ink); background: var(--paper); }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .box { border: 1px solid var(--line); background: var(--paper); padding: 18px; }
+  .lines i { display: block; height: 9px; background: var(--fill); margin: 8px 0; }
+  .lines i:nth-child(3n) { width: 70%; }
+  .lines i:nth-child(4n) { width: 85%; }
+  h1, h2, h3, h4 { margin: 0 0 12px; line-height: 1.2; }
+  h1 { font-size: 44px; letter-spacing: -.01em; }
+  h2 { font-size: 28px; }
+  h3 { font-size: 18px; }
+  h4 { font-size: 15px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--mid); }
+  .small { font-size: 13px; }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .g3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .g4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+  .row { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; }
+  .row > * { flex: 1 1 320px; min-width: 0; }
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button.btn { font-family: inherit; cursor: pointer; }
+  .field { border: 1px solid var(--soft); height: 40px; background: var(--paper); padding: 0 10px; display: flex; align-items: center; color: var(--soft); font-size: 13px; }
+  .field.tall { height: 96px; align-items: flex-start; padding-top: 10px; }
+  .lbl { font-size: 12px; font-weight: 700; margin: 0 0 4px; }
+
+  /* site header */
+  .site-head { border-bottom: 1px solid var(--line); }
+  .site-head .wrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding-top: 18px; padding-bottom: 18px; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: .02em; }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; font-size: 14px; }
+  .site-nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+  .site-nav a:hover { border-color: var(--ink); }
+
+  /* stats */
+  .stat b { display: block; font-size: 34px; line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--mid); }
+
+  /* timeline */
+  .tl { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--ink); }
+  .tl li { position: relative; padding: 0 0 22px 22px; }
+  .tl li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 50%; }
+  .tl .when { font: 700 12px monospace; color: var(--mid); }
+
+  /* awards table */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 9px 8px; vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--mid); }
+  td:first-child { white-space: nowrap; font-family: monospace; }
+  .tbl { overflow-x: auto; }
+
+  /* testimonial */
+  .quote { font-size: 17px; font-style: italic; }
+  .dots { display: flex; gap: 6px; justify-content: center; margin-top: 16px; }
+  .dots i { width: 9px; height: 9px; border: 1px solid var(--ink); border-radius: 50%; }
+  .dots i:first-child { background: var(--ink); }
+
+  .req { font: 700 10px monospace; border: 1px solid var(--ink); padding: 1px 4px; margin-left: 4px; vertical-align: middle; }
+
+  .site-foot { background: var(--fill); padding: 36px 0; font-size: 13px; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 16px; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 23px; }
+    .sec { padding: 36px 0; }
+    .canvas { margin: 12px 0 40px; border-left: 0; border-right: 0; }
+    td:first-child { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<div class="canvas">
+
+<!-- ======================================================= HOME -->
+<div class="pg" id="home">
+  <header class="site-head" id="site-head">
+    <div class="wrap">
+      <span class="logo">RAJ ASAVA</span>
+      <nav class="site-nav">
+        <a href="#home">Home</a><a href="#about">About</a><a href="#speaking">Speaking</a><a href="#work">Work &amp; Impact</a><a href="#recognition">Recognition</a>
+        <a href="#contact" class="btn solid" style="color:var(--paper)">Book Raj</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="sec">
+    <div class="wrap row">
+      <div>
+        <span class="tag">01 · Hero</span>
+        <p class="small muted" style="text-transform:uppercase;letter-spacing:.1em">Motivational speaker · Former Chief Strategy Officer, Perot Systems · Co-founder, HungerMitao</p>
+        <h1>From hospital dishwasher to Chief Strategy Officer, and then 80 million meals.</h1>
+        <p class="muted">Raj Asava arrived in the U.S. in the 1970s owing the price of his plane ticket. His talks follow that path: resilience, purpose, and a life lived in three stages: <b>Learning, Earning, Returning.</b></p>
+        <div class="action-row" style="margin-top:20px">
+          <a class="btn solid" href="#contact">Book Raj to speak</a>
+          <a class="btn" href="#speaking">Watch Raj in action ▶</a>
+          <a class="btn" href="#work">See his impact</a>
+        </div>
+      </div>
+      <div class="img" style="min-height:380px"><span>[Photo: Raj speaking on stage, 3:4]</span></div>
+    </div>
+  </section>
+
+  <!-- STATS / CREDIBILITY STRIP -->
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">02 · Credibility strip</span>
+      <div class="grid g4">
+        <div class="stat"><b>~40 yrs</b><span>Corporate career in technology and strategy</span></div>
+        <div class="stat"><b>80M+</b><span>Meals enabled through the Feeding America network</span></div>
+        <div class="stat"><b>$1M</b><span>Personal pledge to Feeding America (2020)</span></div>
+        <div class="stat"><b>15+</b><span>Awards and honors, including a U.S. Presidential Lifetime Achievement Award</span></div>
+      </div>
+      <p class="small muted" style="margin-top:22px">As seen in / recognized by:</p>
+      <div class="grid g4" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
+        <div class="img" style="min-height:48px"><span>Feeding America</span></div>
+        <div class="img" style="min-height:48px"><span>North Texas Food Bank</span></div>
+        <div class="img" style="min-height:48px"><span>Indiaspora</span></div>
+        <div class="img" style="min-height:48px"><span>Hunger Free America</span></div>
+        <div class="img" style="min-height:48px"><span>AFP</span></div>
+        <div class="img" style="min-height:48px"><span>Harvard Business School case</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEET RAJ -->
+  <section class="sec">
+    <div class="wrap row">
+      <div class="img" style="min-height:320px;flex:1 1 260px"><span>[Portrait: Raj, or Raj &amp; Anna]</span></div>
+      <div style="flex:2 1 420px">
+        <span class="tag">03 · Meet Raj <span class="req">EXP</span></span>
+        <h2>Meet Raj</h2>
+        <p>Born in Hyderabad, India, Raj worked two years as a hospital dishwasher to repay a fly-now-pay-later ticket. He then rose from technology specialist to management consultant, entrepreneur (president of two startups), and finally <b>Chief Strategy Officer of Perot Systems</b>, retiring in 2010.</p>
+        <p>At Electronic Data Systems he led the creation of an IT solution center in India that became a vital part of EDS's global delivery model, work documented in a <b>Harvard Business School case study</b>.</p>
+        <p>In 2017 he and his wife Aradhana (Anna) founded <b>HungerMitao</b>, a volunteer movement uniting the Indian American community against food insecurity.</p>
+        <a class="btn" href="#about">Read Raj's full story →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIAL CAROUSEL -->
+  <section class="sec gray">
+    <div class="wrap" style="text-align:center">
+      <span class="tag">04 · Testimonials carousel <span class="req">TEST</span></span>
+      <div class="box" style="max-width:760px;margin:0 auto">
+        <div class="img" style="width:120px;min-height:44px;margin:0 auto 14px"><span>[Client logo]</span></div>
+        <p class="quote">"[Testimonial from an event host, for example a corporate HR or ERG lead at a multinational with an India presence: how the audience responded to Raj's journey.]"</p>
+        <p class="small"><b>[Name]</b>, [Title], [Organization]</p>
+        <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KEYNOTES -->
+  <section class="sec">
+    <div class="wrap">
+      <span class="tag">05 · Signature keynotes</span>
+      <h2>Keynotes that move people to act</h2>
+      <div class="grid g3" style="margin-top:18px">
+        <div class="box"><div class="img" style="min-height:120px;margin-bottom:12px"><span>[Topic image]</span></div><h3>Learning, Earning, Returning</h3><p class="small muted">The three stages of a full life, from his "Life Mantra" introduction to <i>Creating Your Legacy</i>.</p><a href="#speaking" class="small">Topic details →</a></div>
+        <div class="box"><div class="img" style="min-height:120px;margin-bottom:12px"><span>[Topic image]</span></div><h3>"I Came With a Debt"</h3><p class="small muted">An immigrant's path from dishwasher to the C-suite: resilience and growth in a global workplace.</p><a href="#speaking" class="small">Topic details →</a></div>
+        <div class="box"><div class="img" style="min-height:120px;margin-bottom:12px"><span>[Topic image]</span></div><h3>The Cause Found Us</h3><p class="small muted">How a community movement enabled 80M+ meals, and how anyone can start one.</p><a href="#speaking" class="small">Topic details →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK SPLIT -->
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">06 · Examples of work <span class="req">WORK</span></span>
+      <h2>Two careers, one purpose</h2>
+      <div class="grid g2" style="margin-top:18px">
+        <div class="box">
+          <h4 class="muted small" style="text-transform:uppercase;letter-spacing:.08em">Professional</h4>
+          <h3>Building EDS's India solution center</h3>
+          <p class="small">Created a delivery center that became core to the company's global model. Featured in a Harvard Business School case study.</p>
+          <h3 style="margin-top:16px">Chief Strategy Officer, Perot Systems</h3>
+          <p class="small">Led corporate strategy until retiring in 2010.</p>
+          <a class="btn" href="#work">Professional work →</a>
+        </div>
+        <div class="box">
+          <h4 class="muted small" style="text-transform:uppercase;letter-spacing:.08em">Philanthropy</h4>
+          <h3>HungerMitao</h3>
+          <p class="small">A volunteer movement founded in 2017. It has chapters from North Texas to Seattle and has enabled 80M+ meals through Feeding America food banks.</p>
+          <h3 style="margin-top:16px">A model others adopted</h3>
+          <p class="small">Adapted by the Chinese (Nihao), Hispanic (SinHambre) and Japanese communities.</p>
+          <a class="btn" href="#work">Philanthropy work →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AWARDS TEASER -->
+  <section class="sec">
+    <div class="wrap">
+      <span class="tag">07 · Awards highlight <span class="req">CRED</span></span>
+      <h2>Recognized on two continents</h2>
+      <div class="grid g4" style="margin-top:18px">
+        <div class="box"><div class="img" style="min-height:70px;margin-bottom:10px"><span>[Award icon]</span></div><b class="small">Presidential Lifetime Achievement Award</b><p class="small muted">2022 · from President Joe Biden</p></div>
+        <div class="box"><div class="img" style="min-height:70px;margin-bottom:10px"><span>[Award icon]</span></div><b class="small">Outstanding Volunteer Fundraisers</b><p class="small muted">2023 · AFP National Philanthropy Day</p></div>
+        <div class="box"><div class="img" style="min-height:70px;margin-bottom:10px"><span>[Award icon]</span></div><b class="small">DPLMF Lifetime Achievement Award</b><p class="small muted">2026 · Dr. Parnerkar Life Management Foundation</p></div>
+        <div class="box"><div class="img" style="min-height:70px;margin-bottom:10px"><span>[Award icon]</span></div><b class="small">"250 @ 250: The Indian American Story"</b><p class="small muted">2026 · Indiaspora</p></div>
+      </div>
+      <p style="margin-top:18px"><a class="btn" href="#recognition">All awards &amp; press →</a></p>
+    </div>
+  </section>
+
+  <!-- VIDEO + BOOK FEATURE -->
+  <section class="sec gray">
+    <div class="wrap row">
+      <div>
+        <span class="tag">08 · Media feature</span>
+        <div class="img" style="min-height:260px"><span>▶ [Speaker reel, 2–3 min: Mumbai keynote 2024/2025 + HungerMitao events]</span></div>
+      </div>
+      <div>
+        <h3>Featured in</h3>
+        <ul class="small" style="padding-left:18px">
+          <li><i>Creating Your Legacy</i> (best seller): the "Life Mantra" introduction</li>
+          <li><i>Kamala Harris and the Rise of Indian Americans</i> (#1 best seller, 2021)</li>
+          <li><i>Jewels of India, Vol II</i> (2023)</li>
+          <li><i>Virasat Se Vikas Tak</i>, Rajasthan Foundation (2026)</li>
+          <li><i>Unusual Suspects</i> podcast, GivingPi (2026)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="sec">
+    <div class="wrap" style="text-align:center">
+      <span class="tag">09 · Booking CTA</span>
+      <h2>Bring Raj's story to your next event</h2>
+      <p class="muted">Keynotes · Fireside chats · Employee resource group events · Galas and fundraisers</p>
+      <a class="btn solid" href="#contact">Start a conversation</a>
+    </div>
+  </section>
+
+  <footer class="site-foot" id="site-foot">
+    <div class="wrap grid g2">
+      <div><span class="logo">RAJ ASAVA</span><p class="small muted" style="margin-top:8px">Plano, Texas</p><p class="small"><a href="#contact">LinkedIn</a> · <a href="#speaking">YouTube</a> · <a href="#contact">Email</a></p></div>
+      <div><b class="small">Newsletter</b><div class="field" style="margin-top:6px">Email address</div><span class="btn" style="margin-top:8px;padding:6px 12px">Subscribe</span></div>
+    </div>
+    <div class="wrap"><p class="small muted" style="margin-top:20px">© 2026 Raj Asava · Privacy · <a href="https://www.hungermitao.org/">HungerMitao.org</a></p></div>
+  </footer>
+</div>
+
+<!-- ======================================================= ABOUT -->
+<div class="pg" id="about">
+  <section class="sec">
+    <div class="wrap row">
+      <div>
+        <span class="tag">About · Hero</span>
+        <h1>Raj's story</h1>
+        <p class="quote">"A life lived fully in every stage of life is success."</p>
+        <p class="small muted">Raj Asava, VoyageDallas interview</p>
+      </div>
+      <div class="img" style="min-height:260px"><span>[Archival photo: young Raj, 1970s]</span></div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Experience timeline <span class="req">EXP</span></span>
+      <h2>Career</h2>
+      <ul class="tl" style="margin-top:20px">
+        <li><div class="when">1970s</div><b>Arrives in the U.S. from Hyderabad, India</b><p class="small muted">Works two years as a hospital dishwasher to repay his plane ticket.</p></li>
+        <li><div class="when">Late 1970s</div><b>Community college computer program, then a B.S. from Central Michigan University</b></li>
+        <li><div class="when">[dates]</div><b>Technology specialist, then management consultant</b><p class="small muted">[Employer names and dates needed from Raj's full résumé]</p></li>
+        <li><div class="when">[dates]</div><b>Electronic Data Systems (EDS)</b><p class="small muted">Led setup of the India IT solution center. Subject of a Harvard Business School case study.</p></li>
+        <li><div class="when">[dates]</div><b>President of two startup ventures</b><p class="small muted">[Company names needed]</p></li>
+        <li><div class="when">to 2010</div><b>Chief Strategy Officer, Perot Systems</b><p class="small muted">Retires in 2010. Perot Systems was later acquired by Dell.</p></li>
+        <li><div class="when">2011–2013</div><b>President, Association for Strategic Planning, DFW chapter</b></li>
+        <li><div class="when">2017–now</div><b>Co-founder, HungerMitao</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap grid g3">
+      <div class="box"><span class="tag">Stage 1</span><h3>Learning</h3><div class="lines"><i></i><i></i><i></i></div></div>
+      <div class="box"><span class="tag">Stage 2</span><h3>Earning</h3><div class="lines"><i></i><i></i><i></i></div></div>
+      <div class="box"><span class="tag">Stage 3</span><h3>Returning</h3><div class="lines"><i></i><i></i><i></i></div></div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap grid g2">
+      <div><span class="tag">Education</span>
+        <ul class="small" style="padding-left:18px"><li>B.S. Industrial Management, Central Michigan University</li><li>Management program certificate, Thunderbird School of Global Management</li><li>Management program certificate, Harvard Business School Publishing / Universitas 21 Global</li></ul></div>
+      <div><span class="tag">Personal</span><p class="small">Married to Aradhana (Anna) Asava since 1982. She is co-founder of HungerMitao and spent 20+ years in global IT. They live in Plano, Texas.</p><div class="img" style="min-height:120px"><span>[Photo: Raj &amp; Anna]</span></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================= SPEAKING -->
+<div class="pg" id="speaking">
+  <section class="sec">
+    <div class="wrap row">
+      <div>
+        <span class="tag">Speaking · Hero</span>
+        <h1>Speaking</h1>
+        <p class="muted">Multinational companies, especially those with operations in India, book Raj because employees see themselves in his story. Nonprofits and galas book him for the HungerMitao story.</p>
+        <a class="btn solid" href="#contact">Check availability</a>
+      </div>
+      <div class="img" style="min-height:260px"><span>▶ [Speaker reel embed]</span></div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Keynote topics (proposed)</span>
+      <div class="grid g3">
+        <div class="box"><h3>Learning, Earning, Returning</h3><p class="small">Planning a life in three stages and finding your "returning" chapter.</p><p class="small muted"><b>Best for:</b> leadership offsites, retirement-transition and alumni events</p><p class="small muted"><b>Takeaways:</b><br>▬▬▬▬▬▬<br>▬▬▬▬<br>▬▬▬▬▬</p></div>
+        <div class="box"><h3>"I Came With a Debt"</h3><p class="small">Resilience and reinvention, from a dishwasher to Chief Strategy Officer.</p><p class="small muted"><b>Best for:</b> corporate all-hands, India-based delivery centers, ERGs, students</p><p class="small muted"><b>Takeaways:</b><br>▬▬▬▬▬▬<br>▬▬▬▬<br>▬▬▬▬▬</p></div>
+        <div class="box"><h3>The Cause Found Us</h3><p class="small">Building a volunteer movement that is replicable and community-powered.</p><p class="small muted"><b>Best for:</b> nonprofit galas, CSR teams, diaspora organizations</p><p class="small muted"><b>Takeaways:</b><br>▬▬▬▬▬▬<br>▬▬▬▬<br>▬▬▬▬▬</p></div>
+      </div>
+      <p class="small" style="margin-top:16px"><b>Formats:</b> Keynote 30–60 min · Fireside chat · Panel · Virtual · Workshop</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="tag">Past engagements</span>
+      <div class="tbl"><table>
+        <tr><th>Date</th><th>Event</th><th>Role</th></tr>
+        <tr><td>Jan 2024</td><td>Dr. R. P. Parnerkar Memorial Awards, Mumbai, India</td><td>Chief Guest &amp; Keynote Speaker</td></tr>
+        <tr><td>Feb 2025</td><td>Dr. R. P. Parnerkar Memorial Awards, Mumbai, India</td><td>Chief Guest &amp; Keynote Speaker</td></tr>
+        <tr><td>Jan 2026</td><td>Maheshwari Global Convention, Jodhpur, India</td><td>Honoree</td></tr>
+        <tr><td>Apr 2026</td><td><i>Unusual Suspects</i> podcast, GivingPi</td><td>Guest</td></tr>
+        <tr><td>Ongoing</td><td>HungerMitao awareness sessions (100+ in the first 7 months)</td><td>Speaker</td></tr>
+        <tr><td>[ ]</td><td>[Corporate engagements: company names pending permission]</td><td>Keynote</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Testimonials grid <span class="req">TEST</span></span>
+      <h2>What hosts say</h2>
+      <div class="grid g3">
+        <div class="box"><p class="quote small">"[Corporate host quote]"</p><div class="row" style="gap:10px"><div class="img" style="flex:0 0 44px;min-height:44px;border-radius:50%"><span></span></div><p class="small" style="flex:1"><b>[Name]</b><br>[Title, Company]</p></div></div>
+        <div class="box"><p class="quote small">"[Nonprofit / food bank partner quote]"</p><div class="row" style="gap:10px"><div class="img" style="flex:0 0 44px;min-height:44px;border-radius:50%"><span></span></div><p class="small" style="flex:1"><b>[Name]</b><br>[Title, Organization]</p></div></div>
+        <div class="box"><p class="quote small">"[Event organizer quote, e.g. DPLMF, Mumbai]"</p><div class="row" style="gap:10px"><div class="img" style="flex:0 0 44px;min-height:44px;border-radius:50%"><span></span></div><p class="small" style="flex:1"><b>[Name]</b><br>[Title, Organization]</p></div></div>
+      </div>
+      <div class="box" style="margin-top:20px">
+        <span class="tag">In Raj's words</span>
+        <p class="quote">"We are smart, compassionate change agents, who bloom where we are planted."</p>
+        <p class="small muted">Raj Asava, VoyageDallas</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================= WORK -->
+<div class="pg" id="work">
+  <section class="sec">
+    <div class="wrap row">
+      <div>
+        <span class="tag">Work &amp; Impact · Hero</span>
+        <h1>Work &amp; impact</h1>
+        <p class="muted">From building a global technology delivery model to co-founding HungerMitao, Raj's work brings strategy and community service together.</p>
+      </div>
+      <div class="img" style="min-height:260px"><span>[Photo: Raj with HungerMitao volunteers]</span></div>
+    </div>
+  </section>
+
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Professional case studies <span class="req">WORK</span></span>
+      <div class="grid g2">
+        <div class="box"><div class="img" style="min-height:140px;margin-bottom:12px"><span>[Company image]</span></div><h3>Electronic Data Systems (EDS)</h3><p class="small muted">Director, Emerging Technologies &amp; Trends · [years]</p></div>
+        <div class="box"><div class="img" style="min-height:140px;margin-bottom:12px"><span>[Company image]</span></div><h3>Perot Systems</h3><p class="small muted">Vice President, Enterprise Planning Group; Chief Strategy Officer · 2007–2010</p></div>
+        <div class="box"><div class="img" style="min-height:140px;margin-bottom:12px"><span>[Company image]</span></div><h3>[Startup 1 name]</h3><p class="small muted">President · [years]</p></div>
+        <div class="box"><div class="img" style="min-height:140px;margin-bottom:12px"><span>[Company image]</span></div><h3>[Startup 2 name]</h3><p class="small muted">President · [years]</p></div>
+        <div class="box"><div class="img" style="min-height:140px;margin-bottom:12px"><span>[Company image]</span></div><h3>Association for Strategic Planning, DFW</h3><p class="small muted">President · 2011–2013</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="tag">Philanthropy: HungerMitao <span class="req">WORK</span></span>
+      <div class="row">
+        <div>
+          <h2>HungerMitao</h2>
+          <p class="small">The idea started in 2015, when Plano's mayor asked Raj to support a weekend backpack food program for students. In August 2017 Raj and Anna brought a proposal and a $100,000 check to the North Texas Food Bank CEO. HungerMitao launched on September 29, 2017. Donations go directly to food banks, and HungerMitao acts as an enabler.</p>
+          <p class="quote small">"While we may never be able to eradicate hunger, let us ensure no one goes hungry."</p>
+        </div>
+        <div class="img" style="min-height:220px"><span>[Photo: volunteers at a food bank]</span></div>
+      </div>
+      <div class="grid g4" style="margin-top:24px">
+        <div class="stat box"><b>80M+</b><span>meals enabled</span></div>
+        <div class="stat box"><b>1M</b><span>meals in the first 7 months</span></div>
+        <div class="stat box"><b>~10</b><span>chapters nationwide</span></div>
+        <div class="stat box"><b>100%</b><span>volunteer-driven</span></div>
+      </div>
+      <div class="img" style="min-height:200px;margin-top:20px"><span>[U.S. map: North Texas · Tarrant Area · Houston · Central Texas · NYC · Atlanta · Seattle · SE Michigan · Kansas City · San Diego]</span></div>
+      <h3 style="margin-top:24px">A model others adopted</h3>
+      <div class="grid g3">
+        <div class="box"><b>Nihao</b><p class="small muted">Chinese American community: 1M+ meals in North Texas</p></div>
+        <div class="box"><b>SinHambre</b><p class="small muted">Hispanic community, launched 2022</p></div>
+        <div class="box"><b>Japanese community</b><p class="small muted">[Program name to be confirmed]</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Boards &amp; volunteer service</span>
+      <div class="tbl"><table>
+        <tr><th>Years</th><th>Organization</th><th>Role · Cause</th></tr>
+        <tr><td>2007–2015</td><td>American Heart Association (Dallas)</td><td>International Committee; Board Member · Health</td></tr>
+        <tr><td>2008–</td><td>Pratham USA (Austin &amp; DFW)</td><td>Advisory Board · Children's education</td></tr>
+        <tr><td>2011–2016</td><td>Indian American Friendship Council</td><td>Board Member</td></tr>
+        <tr><td>2013–</td><td>Texas Indo-American Physicians Society</td><td>Advisory Board · Health</td></tr>
+        <tr><td>2014–2018</td><td>Children's Advocacy Center of Collin County</td><td>Board Member · Children</td></tr>
+        <tr><td>2017–2019</td><td>Greater Dallas Asian American Chamber of Commerce</td><td>Board of Directors · Economic empowerment</td></tr>
+        <tr><td>2020</td><td>Feeding America</td><td>$1 million pledge (with Anna)</td></tr>
+      </table></div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================= RECOGNITION -->
+<div class="pg" id="recognition">
+  <section class="sec">
+    <div class="wrap row">
+      <div>
+        <span class="tag">Recognition · Hero</span>
+        <h1>Awards &amp; recognition</h1>
+        <p class="muted">Explore the honors, publications, and media features recognizing Raj's leadership and community impact.</p>
+      </div>
+      <div class="img" style="min-height:260px"><span>[Photo: Raj receiving an award]</span></div>
+    </div>
+  </section>
+
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Awards wall <span class="req">CRED</span></span>
+      <div class="tbl"><table>
+        <tr><th>Date</th><th>Honor</th><th>From</th></tr>
+        <tr><td>Sep 2026</td><td><b>Lifetime Achievement Award</b></td><td>Dr. Parnerkar Life Management Foundation</td></tr>
+        <tr><td>Jul 2026</td><td>"250 @ 250: The Indian American Story"; top 447 Indian Americans</td><td>Indiaspora</td></tr>
+        <tr><td>Mar 2026</td><td>Recognition for seva and community</td><td>DFW Gujarati Samaj</td></tr>
+        <tr><td>Jan 2026</td><td><b>Samaaj Gaurav Award</b> for public service</td><td>Maheshwari Global Convention, Jodhpur</td></tr>
+        <tr><td>Nov 2025</td><td>Business &amp; Community Leadership Award (HungerMitao)</td><td>Asian Chamber of Texas</td></tr>
+        <tr><td>Nov 2023</td><td><b>Outstanding Volunteer Fundraisers</b>, National Philanthropy Day</td><td>Association of Fundraising Professionals</td></tr>
+        <tr><td>May 2023</td><td>Honored for the HungerMitao movement</td><td>Hunger Free America</td></tr>
+        <tr><td>Aug 2022</td><td><b>Presidential Lifetime Achievement Award</b></td><td>U.S. President Joe Biden</td></tr>
+        <tr><td>Aug 2021</td><td>100 global philanthropists of Indian origin</td><td>[Publisher]</td></tr>
+        <tr><td>2020</td><td>$1M pledge recognized in press release and Annual Report</td><td>Feeding America</td></tr>
+        <tr><td>2019</td><td>March Heroes</td><td>Dallas Heroes Project</td></tr>
+        <tr><td>2018</td><td><b>Golden Forks Award</b>, Hunger Ambassadors of the Year</td><td>North Texas Food Bank</td></tr>
+        <tr><td>Jun 2018</td><td><b>Immigrant Spirit Award</b></td><td>[Presenter]</td></tr>
+        <tr><td>Jan 2012</td><td>APMGUSA Appreciation Award</td><td>Fed. of Andhra Pradesh Medical Graduates in USA</td></tr>
+        <tr><td>Oct 2011</td><td>Glory of India Award</td><td>India International Friendship Society</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="tag">Books &amp; features <span class="req">CRED</span></span>
+      <h2>Featured in print</h2>
+      <div class="grid g4" style="margin-top:18px">
+        <div class="box"><div class="img" style="min-height:150px;margin-bottom:10px"><span>[Book cover]</span></div><b class="small"><i>Creating Your Legacy</i></b><p class="small muted">Best seller · Raj wrote the introduction, "Life Mantra," on the three stages of life: Learning, Earning, Returning.</p><a class="small" href="https://tinyurl.com/LER-Article">Read "Life Mantra" →</a></div>
+        <div class="box"><div class="img" style="min-height:150px;margin-bottom:10px"><span>[Book cover]</span></div><b class="small"><i>Kamala Harris and the Rise of Indian Americans</i></b><p class="small muted">Jul 2021 · #1 best seller, ed. Tarun Basu (Wisdom Tree). Raj and HungerMitao are written up.</p></div>
+        <div class="box"><div class="img" style="min-height:150px;margin-bottom:10px"><span>[Book cover]</span></div><b class="small"><i>Jewels of India: Leading Indo-American Personalities, Vol II</i></b><p class="small muted">Jan 2023 · One of 70 profiled, alongside Kamala Harris and Sundar Pichai.</p></div>
+        <div class="box"><div class="img" style="min-height:150px;margin-bottom:10px"><span>[Book cover]</span></div><b class="small"><i>Virasat Se Vikas Tak</i></b><p class="small muted">Feb 2026 · Coffee-table book by Maneesh Media for the Rajasthan Foundation. Featured as one of Rajasthan's Global Icons.</p></div>
+      </div>
+
+      <h3 style="margin-top:28px">Features &amp; lists</h3>
+      <div class="tbl"><table>
+        <tr><th>Date</th><th>Feature</th><th>From</th></tr>
+        <tr><td>Jul 2026</td><td>HungerMitao named one of the 250 defining moments in <i>250 @ 250: The Indian American Story</i>. Raj and Anna on the top 447 list.</td><td>Indiaspora</td></tr>
+        <tr><td>Apr 2026</td><td>Among 10 Indian American families shaping Texas (video feature)</td><td>[Publisher]</td></tr>
+        <tr><td>Aug 2021</td><td>One of 100 global philanthropists of Indian origin</td><td>[Publisher]</td></tr>
+        <tr><td>Jul 2015</td><td>"Second Wind" profile of Raj and Anna as community volunteers</td><td>The Dallas Morning News</td></tr>
+      </table></div>
+
+      <h3 style="margin-top:28px">Written by Raj</h3>
+      <div class="tbl"><table>
+        <tr><th>Date</th><th>Article</th><th>Publication</th></tr>
+        <tr><td>Nov 2015</td><td>"Apple Watch"</td><td>The Senior Voice</td></tr>
+        <tr><td>Jun 2010</td><td>"Cloud Computing meets Project Management"</td><td>PM World Today</td></tr>
+        <tr><td>2010</td><td>"Emergence of the Cloud Integrator" · "Computing in the Cloud, What is IT all about?"</td><td>Cloudbook</td></tr>
+        <tr><td>Dec 2009</td><td>"Industry View: What does the future hold?"</td><td>BusinessCloud9</td></tr>
+        <tr><td>Apr 2008</td><td>"The Flat World Goes Round and Round"</td><td>Global Services Media</td></tr>
+        <tr><td>May 2006</td><td>Outsourcing Round Table</td><td>BusinessWeek</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="sec gray">
+    <div class="wrap">
+      <span class="tag">Press &amp; media</span>
+      <div class="grid g3">
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>[Thumbnail]</span></div><b class="small">Global Indian</b><p class="small muted">Cover story: mobilizing the diaspora against hunger</p></div>
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>[Thumbnail]</span></div><b class="small">The Hill: Changing America</b><p class="small muted">HungerMitao is mobilizing Indian Americans to wipe out hunger</p></div>
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>[Thumbnail]</span></div><b class="small">VoyageDallas</b><p class="small muted">Meet Raj &amp; Anna Asava</p></div>
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>[Thumbnail]</span></div><b class="small">Indiaspora</b><p class="small muted">Philanthropy leader profile</p></div>
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>▶ [Thumbnail]</span></div><b class="small">GivingPi: Unusual Suspects</b><p class="small muted">Podcast episode, Apr 2026</p></div>
+        <div class="box"><div class="img" style="min-height:100px;margin-bottom:10px"><span>[Thumbnail]</span></div><b class="small">Harvard Business School</b><p class="small muted">EDS India case study</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ======================================================= CONTACT -->
+<div class="pg" id="contact">
+  <section class="sec">
+    <div class="wrap row" style="align-items:flex-start">
+      <div style="flex:2 1 420px">
+        <span class="tag">Booking form (multi-step)</span>
+        <h1>Start a conversation with Raj</h1>
+        <p class="muted">Share a few details about your event and the experience you're planning. Raj's team will follow up about your inquiry.</p>
+        <div id="booking">
+        <p class="small muted">Step <b data-step-num>1</b> of 3</p>
+
+        <div data-step="1">
+          <h3>About you</h3>
+          <div class="grid g2" style="gap:14px">
+            <div><p class="lbl">Name *</p><div class="field">Full name</div></div>
+            <div><p class="lbl">Organization *</p><div class="field">Company / nonprofit</div></div>
+            <div><p class="lbl">Email *</p><div class="field">name@company.com</div></div>
+            <div><p class="lbl">Phone</p><div class="field">(optional)</div></div>
+          </div>
+        </div>
+
+        <div data-step="2" hidden>
+          <h3>Your event</h3>
+          <p class="lbl">You are interested in booking Raj for *</p>
+          <p class="small muted">Keynote · Fireside chat · Panel · Gala / fundraiser · Workshop · Media inquiry · Other</p>
+          <p class="lbl" style="margin-top:18px">Audience</p>
+          <p class="small muted">Corporate · Nonprofit · Community / diaspora · Students</p>
+          <p class="lbl" style="margin-top:18px">About your event</p>
+          <div class="grid g2" style="gap:14px">
+            <div><p class="lbl">Location</p><div class="field">City, country / Virtual</div></div>
+            <div><p class="lbl">Date</p><div class="field">mm/dd/yyyy – mm/dd/yyyy</div></div>
+            <div><p class="lbl">Expected audience size</p><div class="field">▾ Under 50 · 50–200 · 200–500 · 500+</div></div>
+            <div><p class="lbl">Format</p><div class="field">▾ In person · Virtual · Hybrid</div></div>
+          </div>
+        </div>
+
+        <div data-step="3" hidden>
+          <h3>Details</h3>
+          <p class="lbl">Please provide additional information below</p>
+          <div class="field tall">Event theme, goals for the audience, speaking slot length, budget range…</div>
+          <p class="small muted" style="text-align:right;margin-top:4px">0 / 1000</p>
+          <p class="lbl" style="margin-top:8px">How did you hear about Raj?</p>
+          <div class="field">▾ Referral · Past event · HungerMitao · Press · LinkedIn · Other</div>
+          <div class="img" style="min-height:44px;margin-top:14px;max-width:260px"><span>[reCAPTCHA]</span></div>
+        </div>
+
+        <div class="action-row" style="margin-top:16px">
+          <button type="button" class="btn" data-prev hidden>← Previous</button>
+          <button type="button" class="btn solid" data-next>Next →</button>
+          <span class="btn solid" data-submit hidden>Submit</span>
+        </div>
+        </div>
+      </div>
+      <aside style="flex:1 1 260px">
+        <div class="box">
+          <h3>Speaker kit</h3>
+          <div class="img" style="min-height:120px;margin-bottom:10px"><span>[PDF cover]</span></div>
+          <p class="small">Bio (short / long), headshots, topic sheet, intro script.</p>
+          <span class="btn">Download PDF</span>
+        </div>
+        <div class="box" style="margin-top:16px">
+          <h3>Direct</h3>
+          <p class="small">Email: [booking address]<br>LinkedIn: <a href="https://www.linkedin.com/in/rajasava/">/in/rajasava</a><br>Based in Plano, TX · travels worldwide</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+</div><!-- /canvas -->
+
+<script>
+  // Every site page reuses the home page's header and footer, so they never drift apart.
+  const head = document.getElementById('site-head');
+  const foot = document.getElementById('site-foot');
+  document.querySelectorAll('.pg:not(#home)').forEach(p => {
+    const h = head.cloneNode(true), f = foot.cloneNode(true);
+    h.removeAttribute('id'); f.removeAttribute('id');
+    p.prepend(h); p.append(f);
+  });
+
+  // Booking form: swap step panels in place.
+  const booking = document.getElementById('booking');
+  let step = 1;
+  function showStep(n) {
+    step = n;
+    booking.querySelectorAll('[data-step]').forEach(s => { s.hidden = +s.dataset.step !== n; });
+    booking.querySelector('[data-step-num]').textContent = n;
+    booking.querySelector('[data-prev]').hidden = n === 1;
+    booking.querySelector('[data-next]').hidden = n === 3;
+    booking.querySelector('[data-submit]').hidden = n !== 3;
+  }
+  booking.querySelector('[data-prev]').addEventListener('click', () => showStep(step - 1));
+  booking.querySelector('[data-next]').addEventListener('click', () => showStep(step + 1));
+  showStep(1);
+
+  const pages = [...document.querySelectorAll('.pg')];
+  function show(id) {
+    if (!document.getElementById(id)) id = 'home';
+    pages.forEach(p => p.classList.toggle('on', p.id === id));
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+</script>
+</body>
+</html>
